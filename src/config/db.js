@@ -1,7 +1,7 @@
 import { connect } from "mongoose";
 
 function connectDB() {
-    connect(process.env.MONGO_URI, { dbName: "Home Rental" })
+    connect(process.env.MONGO_URI, { dbName: "home_rental" })
         .then(() => {
             console.log("connected")
         })

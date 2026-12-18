@@ -69,10 +69,18 @@ const userSchema = new mongoose.Schema({
 
 
 },
-    { timestamps: true },
+    {
+        timestamps: true, toJSON: {
+            transform: function (doc, ret) {
+                delete ret.password; 
+                delete ret.__v;      
+                return ret;
+            },
+        },
+    },
 )
 
-
+// pre fucntions
 userSchema.pre('save', async function () {
     if (!this.isModified("password")) {
         return;
@@ -90,8 +98,8 @@ userSchema.methods.comparePassword = async function (password) {
 
 }
 
-userSchema.methods.generateAccessToken = async function () {
-   return jwt.sign(
+userSchema.methods.generateAccessToken =  function () {
+    return jwt.sign(
         { _id: this._id, userType: this.userType },
         process.env.JWT_SECRET,
         { expiresIn: process.env.JWT_EXPIRES_IN || "7d" },
@@ -100,4 +108,5 @@ userSchema.methods.generateAccessToken = async function () {
 
 
 const userModel = mongoose.model('user', userSchema)
+
 export default userModel;
