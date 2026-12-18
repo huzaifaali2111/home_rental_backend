@@ -9,7 +9,7 @@ async function userSignup(req, res) {
     // check if useralready exist
     const exsitingUser = await userModel.findOne({
         $or: [{ email }, { phone }, { firebaseUid }],
-    }); 
+    });
 
     if (exsitingUser) {
         return res.status(409).json({
@@ -22,7 +22,7 @@ async function userSignup(req, res) {
     // creating new user
     const user = await userModel.create({
         ...req.body,
-        isPhoneNumVerified : false, 
+        isPhoneNumVerified: false,
     })
 
     const token = user.generateAccessToken();
@@ -36,8 +36,41 @@ async function userSignup(req, res) {
 
 }
 
+async function userLogin(req, res) {
+    const { identifier, password } = req.body
+    const user = await userModel.findOne({
+        $or: [{ email: identifier.toLowerCase() }, { phone: identifier }]
+    }).select('+password');
+    if (!user) {
+        return res.status(401).json({
+            success: false,
+            message: "could not find your details"
+        })
+    }
+    const isValidPassword = await user.comparePassword(password)
+    if (!isValidPassword) {
+        return res.status(401).json({
+            success: false,
+            message: "Wrong password"
+        })
+    }
+    const token = user.generateAccessToken();
+    res.cookie('token', token)
+
+    return res.status(200).json({
+        user: {
+            _id: user._id,
+            email: user.email,
+            name: user.name,
+        },
+        token
+    })
+
+}
+
 
 
 export default {
     userSignup,
+    userLogin
 }

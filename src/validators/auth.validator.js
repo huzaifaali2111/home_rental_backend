@@ -24,7 +24,17 @@ const signupSchema = z.object({
 
 
 const loginSchema = z.object({
-    email: z.string().trim().email("Please enter a valid email address"),
+   identifier: z
+    .string({ required_error: "Email or phone number is required" })
+    .trim()
+    .refine(
+      (val) => {
+        const isEmail = z.string().email().safeParse(val).success;
+        const isPhone = /^\+?[0-9]{10,15}$/.test(val);
+        return isEmail || isPhone;
+      },
+      { message: "Please enter a valid email or phone number" }
+    ),
     password: z.string().min(1, "Password is required"),
 });
 

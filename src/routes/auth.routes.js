@@ -9,6 +9,13 @@ router.post('/signup',
     authValidator.validate(authValidator.signupSchema),
     authController.userSignup,
 )
+router.post('/login',
+//      ()=>{
+//     console.log("wellcome")
+// }
+    authValidator.validate(authValidator.loginSchema),
+    authController.userLogin,
+)
 
 
 
